@@ -145,7 +145,7 @@
     inputEl.value = "";
     addMessage(text, "user");
 
-    const res = await fetch("https://elephantanddonkey.app.n8n.cloud/webhook/6bdb73ae-00b4-4f59-a66c-bfabf9c74f2c/chat", {
+    const res = await fetch("https://elephantanddonkey.app.n8n.cloud/webhook/6bdb73ae-00b4-4f59-a66c-bfabf9c74fc2/chat", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({
@@ -153,6 +153,8 @@
     message: text
   })
 });
+
+
 
 
     const data = await res.json();
@@ -169,7 +171,7 @@
   }
 
   // Start conversation
-  addMessage("How was your experience today?", "bot");
+  addMessage("How was your experience today?1", "bot");
 </script>
 
 </body>
