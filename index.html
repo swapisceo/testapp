@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Feedback</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-main: #0f0f0f;
+      --bg-panel: #161616;
+      --bg-bot: #1f1f1f;
+      --bg-user: #ffffff;
+      --text-main: #eaeaea;
+      --text-user: #000;
+      --accent: #4f46e5;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .chat-wrapper {
+      width: 100%;
+      max-width: 420px;
+      height: 90vh;
+      background: var(--bg-panel);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      padding: 16px;
+      font-weight: 600;
+      border-bottom: 1px solid #222;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .message {
+      max-width: 80%;
+      padding: 12px 14px;
+      border-radius: 16px;
+      line-height: 1.4;
+      font-size: 14px;
+    }
+
+    .bot {
+      background: var(--bg-bot);
+      align-self: flex-start;
+      border-bottom-left-radius: 6px;
+    }
+
+    .user {
+      background: var(--bg-user);
+      color: var(--text-user);
+      align-self: flex-end;
+      border-bottom-right-radius: 6px;
+    }
+
+    .chat-input {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      border-top: 1px solid #222;
+    }
+
+    .chat-input input {
+      flex: 1;
+      background: #0f0f0f;
+      border: 1px solid #222;
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .chat-input button {
+      background: var(--accent);
+      border: none;
+      border-radius: 12px;
+      padding: 0 16px;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="chat-wrapper">
+  <div class="chat-header">Share your experience</div>
+
+  <div class="chat-messages" id="messages"></div>
+
+  <div class="chat-input">
+    <input id="input" placeholder="Type your answer…" />
+    <button onclick="sendMessage()">Send</button>
+  </div>
+</div>
+
+<script>
+  const messagesEl = document.getElementById("messages");
+  const inputEl = document.getElementById("input");
+
+  const sessionId = crypto.randomUUID(); // simple session
+  let isDone = false;
+
+  function addMessage(text, type) {
+    const div = document.createElement("div");
+    div.className = `message ${type}`;
+    div.textContent = text;
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  async function sendMessage() {
+    const text = inputEl.value.trim();
+    if (!text || isDone) return;
+
+    inputEl.value = "";
+    addMessage(text, "user");
+
+    const res = await fetch("https://elephantanddonkey.app.n8n.cloud/webhook/6bdb73ae-00b4-4f59-a66c-bfabf9c74f2c/chat", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    sessionId,
+    message: text
+  })
+});
+
+
+    const data = await res.json();
+
+    // typing delay = premium feel
+    setTimeout(() => {
+      addMessage(data.reply, "bot");
+    }, 400);
+
+    if (data.done) {
+      isDone = true;
+      inputEl.disabled = true;
+    }
+  }
+
+  // Start conversation
+  addMessage("How was your experience today?", "bot");
+</script>
+
+</body>
+</html>
